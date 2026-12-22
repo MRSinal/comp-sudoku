@@ -190,8 +190,9 @@ class SudokuAI(competitive_sudoku.sudokuai.SudokuAI):
         # We want to propose a move so that we do not get insta loss
         moves = self.legal_moves(game_state)
         self.propose_move(random.choice(moves))
+        empty = game_state.board.squares.count(SudokuBoard.empty)
         for depth in range(
-            1, 100
+            1, empty + 1
         ):  # iterative deepening: keep the best move found so far
             best_val, best_move = float("-inf"), None
             for move, child in zip(
