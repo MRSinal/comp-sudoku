@@ -4,6 +4,7 @@
 
 import copy
 import random
+from .mcts import MCTS 
 from competitive_sudoku.sudoku import GameState, Move, SudokuBoard
 import competitive_sudoku.sudokuai
 
@@ -227,7 +228,6 @@ class SudokuAI(competitive_sudoku.sudokuai.SudokuAI):
 
     def compute_best_move(self, game_state: GameState) -> None:
         state = copy.deepcopy(game_state)  # the search changes this copy, not the real game
-        me = state.current_player
 
         # Sample once, so that every depth compares the same moves
         root = self.moves_to_explore(state)
@@ -237,16 +237,8 @@ class SudokuAI(competitive_sudoku.sudokuai.SudokuAI):
         close = self.points_are_close(state.board)
         self.territory_weight = self.W_POINTS if close else self.W_POSITION
 
-        empty = state.board.squares.count(SudokuBoard.empty)
-        for depth in range(1, empty + 1):  # iterative deepening
-            best_value, best_move = float("-inf"), None
-            for move in root:
-                reward = self.make_move(state, move)
-                # best_value is passed as alpha: we can already get this much
-                value = self.ab_minimax(state, depth - 1, best_value, float("inf"), me)
-                self.undo_move(state, move, reward)
-                if value > best_value:
-                    best_value, best_move = value, move
-            self.propose_move(best_move)
-            # try the winner of this depth first at the next depth
-            root = [best_move] + [move for move in root if move is not best_move]
+        search = MCTS(self,state)
+        while True:
+            for _ in range(20):
+                search.iterate()
+            self.propose_move(search.best_move())
